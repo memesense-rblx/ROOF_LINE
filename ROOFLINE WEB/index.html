@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roofline VR</title>
+<meta name="description" content="First-person train surfing in VR. Free for Meta Quest.">
+<meta property="og:title" content="Roofline VR">
+<meta property="og:description" content="First-person train surfing in VR. Free for Meta Quest.">
+<meta property="og:image" content="images/hero.jpg">
+<meta name="theme-color" content="#0b0b12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d3222d'/%3E%3Cpath d='M5 21 10 10h18l-5 11z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:ital,wght@0,600;1,700;1,800&display=swap">
+<style>
+:root{--night:#0b0b12;--rail:#15151f;--line:#ffffff24;--snow:#eef0f6;--soft:#b9bccb;--red:#d3222d;--sign:#f4b41a}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{color-scheme:dark;background:var(--night);color:var(--snow);font:400 17px/1.55 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sign);outline-offset:3px}
+h1,h2,h3,.brand{font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;font-style:italic;font-weight:800;line-height:.98;text-transform:uppercase;text-wrap:balance}
+h2{font-size:clamp(36px,5vw,56px)}
+h3{font-size:30px}
+.band{padding:clamp(56px,8vw,104px) max(5vw,20px)}
+.in{max-width:1240px;margin:auto}
+.lead{color:var(--soft);max-width:60ch;margin-top:14px}
+
+/* first screen */
+.hero{position:relative;min-height:min(100svh,980px);display:flex;flex-direction:column;padding:0 max(5vw,20px) 28px;isolation:isolate;overflow:hidden}
+.hero>.in{width:100%}
+#big{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 50%;z-index:-2}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0b0b12f2 0,#0b0b12b8 34%,#0b0b1200 64%),linear-gradient(0deg,#0b0b12 0,#0b0b1200 26%)}
+header{display:flex;align-items:center;gap:26px;padding:22px 0;border-bottom:1px solid var(--line);width:100%;max-width:1240px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px;font-size:28px;text-decoration:none;margin-right:auto;white-space:nowrap}
+.brand svg{width:40px;height:26px;flex:none}
+nav{display:flex;gap:24px;font-weight:600}
+nav a{text-decoration:none;padding:10px 0}
+nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--red);text-decoration-thickness:3px}
+#lang{background:#0b0b1280;border:1px solid #ffffff55;border-radius:6px;min-height:44px;padding:0 16px;font-weight:600}
+#lang:hover{background:#ffffff1f}
+.pitch{margin:auto;padding:48px 0}
+h1{font-size:clamp(64px,12.5vw,158px);line-height:.84;letter-spacing:-.015em}
+.pitch p{font-size:20px;font-weight:500;margin:24px 0 28px;max-width:34ch}
+.go{display:flex;flex-wrap:wrap;gap:14px}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:58px;padding:0 26px;border-radius:6px;font-weight:600;font-size:18px;text-decoration:none;background:#fff;color:#101018}
+.btn svg{width:20px;height:20px;flex:none}
+.btn:hover{background:#dfe2ec}
+.btn.red{background:var(--red);color:#fff}
+.btn.red:hover{background:#b31823}
+.foot{display:flex;align-items:end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.foot p{font-weight:600;font-size:15px}
+#thumbs{display:flex;gap:10px}
+#thumbs button{padding:0;border:2px solid #ffffff45;border-radius:6px;overflow:hidden;background:none;width:96px;height:58px}
+#thumbs img{width:100%;height:100%;object-fit:cover}
+#thumbs button[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+
+/* trains */
+#trains{background:var(--rail)}
+.trains{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;margin-top:38px}
+.train{grid-column:span 2;position:relative;border-radius:8px;overflow:hidden;background:#000;display:block;border:0;padding:0;text-align:left}
+.train:nth-child(-n+2){grid-column:span 3}
+.train img{width:100%;aspect-ratio:16/10;object-fit:cover;transition:transform .5s}
+.train:hover img{transform:scale(1.035)}
+.train span{position:absolute;inset:auto 0 0;padding:70px 20px 16px;background:linear-gradient(0deg,#0b0b12f0,#0b0b1200);display:flex;justify-content:space-between;align-items:end;gap:12px}
+.train b{font:italic 700 27px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase}
+.train i{font:600 20px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--sign);white-space:nowrap}
+
+/* what you do */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.two img{border-radius:8px;width:100%;aspect-ratio:16/9;object-fit:cover}
+.two h3{margin:22px 0 8px}
+.two p,.phone p{color:var(--soft);max-width:56ch}
+.phone{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(32px,6vw,90px);align-items:center;margin-top:clamp(64px,9vw,120px)}
+.phone ul{list-style:none;padding:0;margin-top:26px;border-top:1px solid var(--line)}
+.phone li{padding:14px 0;border-bottom:1px solid var(--line);color:var(--soft)}
+.phone li b{color:var(--snow);font-weight:600;display:block}
+.shots{display:flex;justify-content:center;align-items:center;gap:clamp(10px,1.6vw,22px)}
+.shots img{width:31%;max-width:225px;border-radius:14%/6.5%}
+.shots img:nth-child(2){width:35%;max-width:250px}
+
+/* install */
+#install{background:var(--red)}
+#install .lead{color:#fff}
+#install ol{list-style:none;counter-reset:n;padding:0;margin:38px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}
+#install li{counter-increment:n;border-top:4px solid #fff;padding-top:14px}
+#install li::before{content:counter(n);font:italic 800 58px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+#install li b{display:block;font-weight:600;font-size:19px;margin:6px 0}
+.note{max-width:75ch;margin-top:26px}
+
+/* questions */
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;font-size:19px;padding:20px 40px 20px 0;list-style:none;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:6px;top:12px;font-size:28px;color:var(--sign)}
+details[open] summary::after{content:"\2212"}
+details p{color:var(--soft);padding:0 40px 22px 0;max-width:72ch}
+.faq{margin-top:26px;border-top:1px solid var(--line)}
+footer{border-top:1px solid var(--line);padding:32px max(5vw,20px) 44px;color:var(--soft);font-size:15px}
+footer .in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px 60px}
+footer .brand{color:var(--snow)}
+
+dialog{border:0;padding:0;margin:auto;background:none;max-width:min(94vw,1600px)}
+dialog::backdrop{background:#05050be8}
+dialog img{border-radius:8px;max-height:88vh;width:auto}
+dialog button{position:absolute;top:12px;right:12px;width:48px;height:48px;border:0;border-radius:6px;background:#0b0b12d9;font-size:26px;line-height:1}
+
+@media(max-width:900px){
+ .train,.train:nth-child(-n+2){grid-column:span 3}.train:first-child{grid-column:span 6}
+ .phone{grid-template-columns:minmax(0,1fr)}#install ol{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+ nav{display:none}.brand{font-size:24px}
+ #big{object-position:73% 50%}
+ .hero::before{background:linear-gradient(0deg,#0b0b12 12%,#0b0b12a6 50%,#0b0b1240 100%)}
+ .pitch{margin-bottom:0;padding-top:200px}.btn{width:100%;justify-content:center}
+ #thumbs button{width:72px;height:46px}
+ .train,.train:nth-child(-n+2),.train:first-child{grid-column:span 6}
+ .two,#install ol,footer .in{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<section class="hero" id="top">
+ <img id="big" src="images/hero.jpg" alt="White, red and blue high-speed train at night in the snow">
+ <header>
+  <a class="brand" href="#top"><svg viewBox="0 0 40 26" aria-hidden="true"><path d="M0 26 11 0h9L9 26z" fill="#d3222d"/><path d="M14 26 25 0h15l-4 9H31L24 26z" fill="#fff"/></svg>Roofline VR</a>
+  <nav><a href="#trains" data-de="Züge">Trains</a><a href="#game" data-de="Spiel">Game</a><a href="#install" data-de="Installieren">Install</a><a href="#faq" data-de="Fragen">FAQ</a></nav>
+  <button id="lang" type="button" aria-label="Auf Deutsch lesen">Deutsch</button>
+ </header>
+ <div class="in pitch">
+  <h1>Roofline<br>VR</h1>
+  <p data-de="Trainsurfen in VR aus deiner eigenen Sicht. Kostenlos für Meta Quest.">First-person train surfing in VR. Free for Meta Quest.</p>
+  <div class="go">
+   <!-- NEW APK: put it into this folder and change the file name and size here, once for each of the two buttons -->
+   <a class="btn" href="RoofLine7.apk" download><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M10 2v10M5.5 8 10 12.500 14.500 8M3 17h14"/></svg><span data-de="Quest-APK laden, 336 MB">Download Quest APK, 336 MB</span></a>
+   <a class="btn red" href="#install" data-de="So installierst du es">How to install</a>
+  </div>
+ </div>
+ <div class="in foot">
+  <p data-de="Nur ein VR-Spiel. Mach das niemals in echt.">VR gameplay only. Never try this in real life.</p>
+  <div id="thumbs"></div>
+ </div>
+</section>
+
+<section class="band" id="trains"><div class="in">
+ <h2 data-de="Fünf Züge, ein Bahnhof">Five trains, one station</h2>
+ <p class="lead" data-de="Klettere an der Seite hoch, setz dich in den Übergang oder stell dich aufs Dach. Alle Bilder sind aus dem Spiel.">Climb up the side, sit in the gangway or stand on the roof. Every picture is from the game.</p>
+ <div class="trains" id="list"></div>
+</div></section>
+
+<section class="band" id="game"><div class="in">
+ <div class="two">
+  <div><img src="images/ride.jpg" loading="lazy" alt="Player standing on a container of the freight train">
+   <h3 data-de="Halt dich fest">Hold on</h3>
+   <p data-de="Greif mit deinen eigenen Händen zu, kriech über das Dach oder leg dich hin. Unter 20 km/h kommst du sicher vom Zug runter. Schneller ist es vorbei.">Grab with your own hands, crawl along the roof or lie down flat. Below 20 km/h you can get off safely. Any faster and the ride is over.</p></div>
+  <div><img src="images/officer.jpg" loading="lazy" alt="Police officer with a torch running along the platform">
+   <h3 data-de="Lass dich nicht erwischen">Don't get caught</h3>
+   <p data-de="Auf jedem Bahnsteig läuft ein Polizist. Sieht er dich am Zug, rennt er los und zieht dich runter.">An officer patrols each platform. Spotted on a train, you get chased and pulled off.</p></div>
+ </div>
+ <div class="phone">
+  <div>
+   <h2 data-de="Dein Handy ist dabei">Bring your phone</h2>
+   <p class="lead" data-de="Greif in deine Hosentasche und hol es raus.">Reach into your pocket and take it out.</p>
+   <ul>
+    <li><b data-de="Kamera">Camera</b><span data-de="Fotos, Selfies und Videos landen in den Dateien deiner Quest.">Photos, selfies and videos are saved to the files on your Quest.</span></li>
+    <li><b data-de="Musik">Music</b><span data-de="Hör beim Surfen Musik, auch deine eigenen MP3s.">Listen while you surf, your own MP3s included.</span></li>
+    <li><b data-de="Züge und Tacho">Trains and speedometer</b><span data-de="Sieh, wann der nächste Zug kommt und wie schnell du fährst.">See when the next train arrives and how fast you are going.</span></li>
+    <li><b data-de="Online mit Freunden">Online with friends</b><span data-de="Bis zu acht Spieler in einem Raum, mit Voicechat.">Up to eight players in one room, with voice chat.</span></li>
+   </ul>
+  </div>
+  <div class="shots"><img src="images/phone-trains.jpg" loading="lazy" alt="Train times on the phone"><img src="images/phone-home.jpg" loading="lazy" alt="Start screen of the phone with four apps"><img src="images/phone-camera.jpg" loading="lazy" alt="Selfie in the camera app"></div>
+ </div>
+</div></section>
+
+<section class="band" id="install"><div class="in">
+ <h2 data-de="So kommt es auf deine Quest">Get it on your Quest</h2>
+ <p class="lead" data-de="Das Spiel ist nicht im Meta Store. Beim ersten Mal brauchst du deshalb einen Computer und ein USB-Kabel.">The game is not in the Meta store, so the first install needs a computer and a USB cable.</p>
+ <ol>
+  <li><b data-de="Entwicklermodus an">Turn on developer mode</b><span data-de="Melde dich auf developers.meta.com als Entwickler an. Schalte dann in der Meta-Horizon-App am Handy bei deiner Brille den Entwicklermodus ein.">Register as a developer at developers.meta.com. Then switch on developer mode for your headset in the Meta Horizon phone app.</span></li>
+  <li><b data-de="APK laden">Download the APK</b><span data-de="Lade die Datei auf deinen Computer und installiere dort auch SideQuest.">Save the file on your computer and install SideQuest there as well.</span></li>
+  <li><b data-de="Brille anschließen">Connect the headset</b><span data-de="Steck das USB-Kabel ein, setz die Brille auf und erlaube USB-Debugging. Zieh die APK dann in SideQuest.">Plug in the USB cable, put the headset on and allow USB debugging. Then drag the APK into SideQuest.</span></li>
+  <li><b data-de="Losfahren">Ride</b><span data-de="Öffne auf der Brille deine Apps, wähle „Unbekannte Quellen“ und starte ROOFLINE VR.">Open your apps on the headset, choose "Unknown sources" and start ROOFLINE VR.</span></li>
+ </ol>
+ <a class="btn" href="RoofLine7.apk" download><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M10 2v10M5.5 8 10 12.500 14.500 8M3 17h14"/></svg><span data-de="Quest-APK laden, 336 MB">Download Quest APK, 336 MB</span></a>
+</div></section>
+
+<section class="band" id="faq"><div class="in">
+ <h2 data-de="Fragen">Questions</h2>
+ <div class="faq">
+  <details open><summary data-de="Kostet das Spiel etwas?">Does it cost anything?</summary><p data-de="Nein, es ist kostenlos.">No, it is free.</p></details>
+  <details><summary data-de="Welche Brille brauche ich?">Which headset do I need?</summary><p data-de="Eine Meta Quest mit aktueller Software (Android 14 oder neuer). Installier vorher alle Updates.">A Meta Quest with up-to-date software (Android 14 or newer). Install all updates first.</p></details>
+  <details><summary data-de="Wie spiele ich mit Freunden?">How do I play with friends?</summary><p data-de="Öffne im Spiel das Menü mit der Menü-Taste am linken Controller und geht alle in den gleichen Raum. Ihr braucht alle die gleiche Version des Spiels.">Open the menu with the menu button on the left controller and join the same room. Everyone needs the same version of the game.</p></details>
+  <details><summary data-de="Wie aktualisiere ich?">How do I update?</summary><p data-de="Lade die neue APK und zieh sie wieder in SideQuest. Deine Einstellungen bleiben.">Download the new APK and drag it into SideQuest again. Your settings stay.</p></details>
+  <details><summary data-de="Wo finde ich meine Fotos und Videos?">Where are my photos and videos?</summary><p data-de="In der Dateien-App der Brille: Fotos unter „Pictures/Roofline VR“, Videos unter „Movies/Roofline VR“.">In the Files app on the headset: photos in "Pictures/Roofline VR", videos in "Movies/Roofline VR".</p></details>
+ </div>
+</div></section>
+
+<footer><div class="in">
+ <a class="brand" href="#top">Roofline VR</a>
+ <p data-de="Trainsurfen ist lebensgefährlich und verboten. Dieses Spiel ist reine Fiktion. Es ist ein Fanprojekt und gehört zu keiner Bahn, keinem Zughersteller und nicht zu Meta. Alle Marken gehören ihren Besitzern.">Train surfing is deadly and illegal. This game is pure fiction. It is a fan project with no connection to any railway, train maker or Meta. All trademarks belong to their owners.</p>
+</div></footer>
+
+<dialog id="view"><img alt=""><button type="button" aria-label="Close">&times;</button></dialog>
+
+<script>
+{
+ const trains = [
+  ['ice', 'ICE 3neo', 327], ['sapsan', 'Sapsan', 257], ['double', 'Double Sapsan', 257],
+  ['desiro', 'Desiro RUS', 160], ['freight', 'Freight Train', 160, 'Güterzug']
+ ];
+ const $ = q => document.querySelector(q);
+ $('#list').innerHTML = trains.map(([f, n, v, de]) =>
+  `<button class="train" type="button"><img src="images/${f}.jpg" alt="${n}" loading="lazy"><span><b${de ? ` data-de="${de}"` : ''}>${n}</b><i>${v} km/h</i></span></button>`).join('');
+
+ // Pictures of the first screen
+ const big = $('#big'), slides = [['hero', 'Double Sapsan', 73], ['ice', 'ICE 3neo', 76], ['freight', 'Freight Train', 36], ['containers', 'Containers', 26]];
+ $('#thumbs').innerHTML = slides.map(([f, n], i) => `<button type="button" aria-label="${n}" aria-pressed="${!i}"><img src="images/${f}.jpg" alt=""></button>`).join('');
+ const thumbs = [...document.querySelectorAll('#thumbs button')];
+ thumbs.forEach((b, i) => b.onclick = () => {
+  big.src = `images/${slides[i][0]}.jpg`; big.alt = slides[i][1]; big.style.objectPosition = slides[i][2] + '% 50%';
+  thumbs.forEach(x => x.setAttribute('aria-pressed', x === b));
+ });
+
+ // Large view
+ const view = $('#view');
+ document.querySelectorAll('.train').forEach(b => b.onclick = () => { const i = b.querySelector('img'), o = view.querySelector('img'); o.src = i.src; o.alt = i.alt; view.showModal(); });
+ view.onclick = e => { if (e.target.tagName !== 'IMG') view.close(); };
+
+ // English and German
+ const words = [...document.querySelectorAll('[data-de]')].map(el => [el, el.textContent, el.dataset.de]);
+ const button = $('#lang');
+ const show = de => {
+  words.forEach(([el, a, b]) => el.textContent = de ? b : a);
+  document.documentElement.lang = de ? 'de' : 'en';
+  button.textContent = de ? 'English' : 'Deutsch';
+  button.setAttribute('aria-label', de ? 'Read in English' : 'Auf Deutsch lesen');
+ };
+ let de = (navigator.language || '').startsWith('de');
+ try { const s = localStorage.getItem('lang'); if (s) de = s === 'de'; } catch { }
+ show(de);
+ button.onclick = () => { de = !de; show(de); try { localStorage.setItem('lang', de ? 'de' : 'en'); } catch { } };
+}
+</script>
+</body>
+</html>
